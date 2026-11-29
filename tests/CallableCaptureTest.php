@@ -172,3 +172,23 @@ it('preserves exceptions from an autoloader during callable capture', function (
         spl_autoload_unregister($loader);
     }
 })->with(['single-pass' => [false], 'double-pass' => [true]]);
+
+
+it('accepts native separator aliases without accepting deprecated qualified pairs', function (bool $double): void {
+    $alias = OriginalTarget::class . '::Alias_' . bin2hex(random_bytes(6));
+    class_alias(OriginalTarget::class, $alias);
+    $diagnostics = [];
+    set_error_handler(static function (int $severity, string $message) use (&$diagnostics): bool {
+        $diagnostics[] = [$severity, $message];
+        return true;
+    });
+    try {
+        foreach ([$alias . '::run', [$alias, 'run']] as $route) {
+            $middleware = $double ? new DoublePassAdapter($route, new Psr17Factory()) : new SinglePassAdapter($route);
+            expect($middleware->process(new ServerRequest('GET', '/'), terminal())->getStatusCode())->toBe(201);
+        }
+    } finally {
+        restore_error_handler();
+    }
+    expect($diagnostics)->toBe([]);
+})->with(['single-pass' => [false], 'double-pass' => [true]]);

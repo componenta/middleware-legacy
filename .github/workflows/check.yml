@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: componenta/di
-          ref: d0539da96723a8875b521d24a06676dba48e9639
+          ref: 1997d53d9977e1c3d195902e225b4d298a3087e7
           path: .di-candidate
           persist-credentials: false
       - uses: shivammathur/setup-php@v2
