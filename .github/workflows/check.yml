@@ -16,12 +16,20 @@ jobs:
         php: ['8.4', '8.5']
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: componenta/reflection
+          ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
+          path: .reflection-candidate
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
+      - name: Use pinned unreleased Reflection 3.1 candidate
+        run: composer config repositories.reflection-candidate '{"type":"path","url":".reflection-candidate","options":{"symlink":false,"versions":{"componenta/reflection":"3.1.0"}}}'
       - run: composer update --no-interaction --prefer-dist
       - run: composer audit --locked --no-dev
       - run: composer check
@@ -32,11 +40,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: componenta/reflection
+          ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
+          path: .reflection-candidate
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           coverage: none
           tools: composer:v2
+      - name: Use pinned unreleased Reflection 3.1 candidate
+        run: composer config repositories.reflection-candidate '{"type":"path","url":".reflection-candidate","options":{"symlink":false,"versions":{"componenta/reflection":"3.1.0"}}}'
       # The upcoming factory and DI releases are tested from their current
       # development branches until the stable versions are available.
       - run: |
@@ -60,6 +76,12 @@ jobs:
             preference: ''
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: componenta/reflection
+          ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
+          path: .reflection-candidate
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -84,6 +106,13 @@ jobs:
                     "options" => [
                         "symlink" => false,
                         "versions" => ["componenta/middleware-legacy" => "1.0.0"],
+                    ],
+                ], [
+                    "type" => "path",
+                    "url" => getenv("GITHUB_WORKSPACE") . "/.reflection-candidate",
+                    "options" => [
+                        "symlink" => false,
+                        "versions" => ["componenta/reflection" => "3.1.0"],
                     ],
                 ]],
             ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);

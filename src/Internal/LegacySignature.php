@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Componenta\Http\Middleware\Legacy\Internal;
 
 use Closure;
+use Componenta\Reflection\CallableInspector;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -35,7 +36,7 @@ final class LegacySignature
             return null;
         }
 
-        $callback = NativeCallable::tryCapture($definition);
+        $callback = CallableInspector::tryCapture($definition, deferAbstractDispatch: false, allowDeprecatedForms: false);
         if ($callback === null) {
             return null;
         }

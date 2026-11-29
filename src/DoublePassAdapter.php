@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Componenta\Http\Middleware\Legacy;
 
 use Closure;
-use Componenta\Http\Middleware\Legacy\Internal\NativeCallable;
+use Componenta\Reflection\CallableInspector;
+use InvalidArgumentException;
 use LogicException;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -29,7 +30,8 @@ final readonly class DoublePassAdapter implements MiddlewareInterface
         callable|array|string $callback,
         private ResponseFactoryInterface $responseFactory,
     ) {
-        $this->callback = NativeCallable::capture($callback);
+        $this->callback = CallableInspector::tryCapture($callback, deferAbstractDispatch: false, allowDeprecatedForms: false)
+            ?? throw new InvalidArgumentException('Invalid or deprecated legacy middleware callable.');
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

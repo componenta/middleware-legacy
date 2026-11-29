@@ -127,3 +127,48 @@ it('rejects unsupported native definitions at construction without PHP deprecati
 
     expect($diagnostics)->toBe([]);
 })->with(['single-pass' => [false], 'double-pass' => [true]]);
+
+
+it('captures reversed referenced callable pairs and preserves the selected route', function (bool $double): void {
+    $alias = __NAMESPACE__ . '\\Reversed_' . bin2hex(random_bytes(6));
+    $owner = $alias;
+    $method = 'run';
+    $callback = [1 => &$method, 0 => &$owner];
+    $loader = static function (string $class) use ($alias, &$owner, &$method): void {
+        if ($class === $alias) {
+            class_alias(OriginalTarget::class, $alias);
+            $owner = ReplacementTarget::class;
+            $method = 'missing';
+        }
+    };
+    spl_autoload_register($loader);
+    try {
+        $middleware = $double ? new DoublePassAdapter($callback, new Psr17Factory()) : new SinglePassAdapter($callback);
+        expect($middleware->process(new ServerRequest('GET', '/'), terminal())->getStatusCode())->toBe(201)
+            ->and($owner)->toBe(ReplacementTarget::class)
+            ->and($method)->toBe('missing');
+    } finally {
+        spl_autoload_unregister($loader);
+    }
+})->with(['single-pass' => [false], 'double-pass' => [true]]);
+
+it('preserves exceptions from an autoloader during callable capture', function (bool $double): void {
+    $alias = __NAMESPACE__ . '\\CaptureFailure_' . bin2hex(random_bytes(6));
+    $failure = new \TypeError('application autoload failure');
+    $loader = static function (string $name) use ($alias, $failure): void {
+        if ($name === $alias) {
+            throw $failure;
+        }
+    };
+    spl_autoload_register($loader);
+    try {
+        try {
+            $double ? new DoublePassAdapter([$alias, 'run'], new Psr17Factory()) : new SinglePassAdapter([$alias, 'run']);
+            throw new \LogicException('Expected autoloader failure.');
+        } catch (\TypeError $error) {
+            expect($error)->toBe($failure);
+        }
+    } finally {
+        spl_autoload_unregister($loader);
+    }
+})->with(['single-pass' => [false], 'double-pass' => [true]]);

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Componenta\Http\Middleware\Legacy;
 
 use Closure;
-use Componenta\Http\Middleware\Legacy\Internal\NativeCallable;
+use Componenta\Reflection\CallableInspector;
+use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -22,7 +23,8 @@ final readonly class SinglePassAdapter implements MiddlewareInterface
      */
     public function __construct(callable|array|string $callback)
     {
-        $this->callback = NativeCallable::capture($callback);
+        $this->callback = CallableInspector::tryCapture($callback, deferAbstractDispatch: false, allowDeprecatedForms: false)
+            ?? throw new InvalidArgumentException('Invalid or deprecated legacy middleware callable.');
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface

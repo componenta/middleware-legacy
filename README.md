@@ -1,6 +1,6 @@
 # Componenta Middleware Legacy
 
-Explicit, optional adapters for the former Componenta single-pass and double-pass callable middleware conventions. Both adapters implement PSR-15 MiddlewareInterface and require only PSR packages at runtime. Explicit adapters do not perform signature detection, container lookup or response normalization. Optional signature resolvers integrate with Middleware Factory 3; adapters have no runtime dependency on Componenta packages.
+Explicit, optional adapters for the former Componenta single-pass and double-pass callable middleware conventions. Both adapters implement PSR-15 MiddlewareInterface and use PSR packages and Componenta Reflection at runtime. Explicit adapters do not perform signature detection, container lookup or response normalization. Optional signature resolvers integrate with Middleware Factory 3; adapters have no runtime dependency on DI, Config or Middleware Factory. Native callable capture is shared with `componenta/reflection:^3.1`.
 
 ## Installation
 
