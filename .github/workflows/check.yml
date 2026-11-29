@@ -46,6 +46,12 @@ jobs:
           ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
           path: .reflection-candidate
           persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: componenta/di
+          ref: d0539da96723a8875b521d24a06676dba48e9639
+          path: .di-candidate
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -57,8 +63,8 @@ jobs:
       # development branches until the stable versions are available.
       - run: |
           composer config repositories.componenta-factory vcs https://github.com/componenta/middleware-factory
-          composer config repositories.componenta-di vcs https://github.com/componenta/di
-          composer require --dev --no-update 'componenta/middleware-factory:dev-refactor/middleware-factory-audit as 3.0.x-dev' 'componenta/di:dev-main as 6.0.x-dev'
+          composer config repositories.di-candidate '{"type":"path","url":".di-candidate","options":{"symlink":false,"versions":{"componenta/di":"6.0.0"}}}'
+          composer require --dev --no-update 'componenta/middleware-factory:dev-refactor/middleware-factory-audit as 3.0.x-dev' 'componenta/di:^6.0'
           composer update --no-interaction --prefer-dist
       - run: composer audit --locked
       - run: composer test:integration
