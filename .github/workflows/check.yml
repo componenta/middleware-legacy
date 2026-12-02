@@ -14,58 +14,35 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4', '8.5']
+        dependencies: [lowest, highest]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          repository: componenta/reflection
-          ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
-          path: .reflection-candidate
-          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
-      - name: Use pinned unreleased Reflection 3.1 candidate
-        run: composer config repositories.reflection-candidate '{"type":"path","url":".reflection-candidate","options":{"symlink":false,"versions":{"componenta/reflection":"3.1.0"}}}'
-      - run: composer update --no-interaction --prefer-dist
+      - if: matrix.dependencies == 'lowest'
+        run: composer update --no-interaction --prefer-dist --prefer-lowest --prefer-stable --with 'psr/http-factory:^1.1'
+      - if: matrix.dependencies == 'highest'
+        run: composer update --no-interaction --prefer-dist
       - run: composer audit --locked --no-dev
+      - run: composer audit --locked
       - run: composer check
       - run: composer benchmark
-        if: matrix.php == '8.5'
+        if: matrix.php == '8.5' && matrix.dependencies == 'highest'
 
   integration:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          repository: componenta/reflection
-          ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
-          path: .reflection-candidate
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: componenta/di
-          ref: 82b2c0b7eabc8341eebd0711ca0b469fb73e064d
-          path: .di-candidate
-          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: '8.5.13'
           coverage: none
           tools: composer:v2
-      - name: Use pinned unreleased Reflection 3.1 candidate
-        run: composer config repositories.reflection-candidate '{"type":"path","url":".reflection-candidate","options":{"symlink":false,"versions":{"componenta/reflection":"3.1.0"}}}'
-      # The upcoming factory and DI releases are tested from their current
-      # development branches until the stable versions are available.
-      - run: |
-          composer config repositories.componenta-factory vcs https://github.com/componenta/middleware-factory
-          composer config repositories.di-candidate '{"type":"path","url":".di-candidate","options":{"symlink":false,"versions":{"componenta/di":"6.0.0"}}}'
-          composer require --dev --no-update 'componenta/middleware-factory:dev-refactor/middleware-factory-audit as 3.0.x-dev' 'componenta/di:^6.0'
-          composer update --no-interaction --prefer-dist
+      - run: composer require --dev --no-interaction --prefer-dist --with-all-dependencies 'componenta/middleware-factory:^3.0' 'componenta/di:^6.0'
       - run: composer audit --locked
       - run: composer test:integration
       - run: composer phpstan:integration
@@ -82,12 +59,6 @@ jobs:
             preference: ''
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          repository: componenta/reflection
-          ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
-          path: .reflection-candidate
-          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -104,7 +75,7 @@ jobs:
                 "require" => [
                     "php" => "^8.4",
                     "componenta/middleware-legacy" => "1.0.0",
-                    "nyholm/psr7" => "^1.8",
+                    "nyholm/psr7" => "^1.8.3",
                 ],
                 "repositories" => [[
                     "type" => "path",
@@ -112,13 +83,6 @@ jobs:
                     "options" => [
                         "symlink" => false,
                         "versions" => ["componenta/middleware-legacy" => "1.0.0"],
-                    ],
-                ], [
-                    "type" => "path",
-                    "url" => getenv("GITHUB_WORKSPACE") . "/.reflection-candidate",
-                    "options" => [
-                        "symlink" => false,
-                        "versions" => ["componenta/reflection" => "3.1.0"],
                     ],
                 ]],
             ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);

@@ -296,3 +296,20 @@ it('preserves registered static-looking service identifiers without autoloading 
         spl_autoload_unregister($loader);
     }
 })->with(['single-pass' => [false], 'double-pass' => [true]]);
+
+it('propagates an existing middleware resolution exception without wrapping it a second time', function (bool $double): void {
+    $id = __NAMESPACE__ . ($double ? '\double' : '\single');
+    $failure = MiddlewareResolutionException::fromPrevious($id, new DomainException('original failure'));
+    $container = $this->createStub(ContainerInterface::class);
+    $container->method('has')->willThrowException($failure);
+    $resolver = $double ? new DoublePassResolver($container, new Psr17Factory()) : new SinglePassResolver($container);
+    $caught = null;
+
+    try {
+        $resolver->resolve($id);
+    } catch (MiddlewareResolutionException $error) {
+        $caught = $error;
+    }
+
+    expect($caught)->toBe($failure);
+})->with(['single-pass' => [false], 'double-pass' => [true]]);

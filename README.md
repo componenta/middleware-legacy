@@ -97,7 +97,7 @@ return [
 
 The response factory must be registered by the application. The resolvers recognize exactly two or three non-variadic, by-value parameters: ServerRequestInterface, optionally ResponseInterface, and callable or Closure. Parameter attributes prevent automatic legacy recognition, preserving explicit DI bindings. Type names are compared case-insensitively. Untyped, union, concrete PSR implementation and other ambiguous signatures are not inferred; wrap them explicitly if suitable. Existing PSR-15 objects take precedence. Opaque string identifiers that cannot be native callable names are declined without probing the container. Potential native function and static method strings are checked against the container before adaptation; a present service identifier is left to the factory; to use legacy middleware as a service, register the corresponding adapter as the service value instead of a raw legacy callable. No service is instantiated by the signature resolvers. Native callable bodies are never executed while detecting signatures.
 
-The optional resolvers require the factory's MiddlewareResolverInterface at runtime, but only if they are loaded. Composer suggests the integration dependency; standalone adapter users do not need it. Integration tests install the factory and DI development versions until their stable releases are available.
+The optional signature resolvers use MiddlewareResolverInterface from Middleware Factory 3. Composer suggests this dependency for resolver users. The integration workflow tests stable Middleware Factory 3 and DI 6 on PHP 8.5.13.
 
 ## Development
 
