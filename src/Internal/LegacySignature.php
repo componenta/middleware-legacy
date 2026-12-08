@@ -60,7 +60,7 @@ final class LegacySignature
             return null;
         }
 
-        $next = $parameters[$doublePass ? 2 : 1];
+        $next = $parameters[2] ?? $parameters[1];
 
         return self::hasType($next, 'callable') || self::hasType($next, Closure::class)
             ? $callback
